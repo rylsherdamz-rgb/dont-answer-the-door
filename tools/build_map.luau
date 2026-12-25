@@ -435,6 +435,124 @@ job("table2", V(17.4, 4.4, -8), "Set a place for Edith")
 prop("table", 2, 9, V(0.1, 1.4, 1.4), CF(17, 3.85, -8.7) * up, rgb(226, 222, 212), nil, { Shape = cyl })
 prop("table", 2, 9, V(0.06, 0.05, 1), V(16, 3.82, -8.7), rgb(176, 178, 180), M.Metal)
 
+-- More jobs, added later. Everything between these two marks can be built on its own.
+-- MORE JOBS START
+job("bin1", V(22.4, 3.4, -19), "Tie up the rubbish")
+P("Bin", V(2.4, 1.7, 1.7), CF(22.4, 2.2, -20) * up, rgb(92, 98, 100), M.Metal, { Shape = cyl })
+P("BinRim", V(0.12, 1.86, 1.86), CF(22.4, 3.42, -20) * up, rgb(120, 126, 128), M.Metal, { Shape = cyl, CanCollide = false })
+P("BinInside", V(0.02, 1.5, 1.5), CF(22.4, 3.49, -20) * up, rgb(18, 18, 20), nil, { Shape = cyl, CanCollide = false })
+prop("bin", 0, 0, V(1.5, 1.5, 1.5), V(22.4, 3.5, -20), rgb(38, 40, 42), nil, { Shape = ball })
+prop("bin", 0, 0, V(0.7, 0.05, 0.9), CF(22.2, 4.24, -19.9) * CFrame.Angles(0.2, 0.5, 0.1), rgb(196, 188, 170))
+prop("bin", 0, 0, V(0.7, 0.34, 0.34), CF(22.9, 4.15, -20.1) * CFrame.Angles(0, 0.7, 0.4), rgb(146, 62, 50), M.Metal, { Shape = cyl })
+job("bin2", V(25.2, 3, 2.6), "Leave the bag")
+P("Crate", V(2.4, 1.5, 2.4), V(26, 1.8, 2.2), rgb(128, 96, 64), M.WoodPlanks)
+P("CrateInside", V(2.1, 0.04, 2.1), V(26, 2.56, 2.2), rgb(40, 28, 20), M.Wood)
+prop("bin", 2, 2, V(1.7, 1.7, 1.7), V(26, 3.1, 2.2), rgb(38, 40, 42), nil, { Shape = ball })
+prop("bin", 2, 2, V(0.3, 0.6, 0.3), CF(26, 4.05, 2.2) * CFrame.Angles(0.2, 0, 0.2), rgb(38, 40, 42), M.Fabric)
+
+job("bed1", V(-17.6, 4.2, 14.2), "Make the bed")
+for _, l in { -- the blanket thrown back in folds, and a pillow on top of it
+	{ -21.6, 4.42, 14.4, 5.2, 0.6, 3.4, 0.35, 1 }, { -22.8, 4.5, 14.9, 4.4, 0.7, 1.1, 0.3, 1 }, { -21.4, 4.55, 14.1, 4.6, 0.75, 0.9, 0.45, 1 }, { -20.6, 4.5, 13.4, 3.8, 0.7, 0.9, 0.2, 1 }, { -20, 4.45, 15.5, 2.6, 0.6, 1.3, -0.5, 1 }, { -23.8, 4.45, 13.9, 2.2, 0.55, 1.6, 0.9, 1 },
+	{ -19.8, 4.85, 14.7, 2.3, 0.8, 1.5, 0.9, 2 },
+} do
+	prop("bed", 0, 0, V(l[4], l[5], l[6]), CF(l[1], l[2], l[3]) * CFrame.Angles(0.06, l[7], 0.04), l[8] == 1 and rgb(120, 112, 88) or rgb(40, 92, 78), M.Fabric)
+	local all = group:GetChildren()
+	Instance.new("SpecialMesh", all[#all]).MeshType = Enum.MeshType.Sphere
+end
+
+job("mirror1", V(-14.6, 5, 1.8), "Wipe the mirror")
+P("MirrorFrame", V(3, 4.4, 0.2), V(-14.6, 5.9, 0.62), BRASS, M.Wood, { CanCollide = false })
+P("MirrorGlass", V(2.5, 3.9, 0.1), V(-14.6, 5.9, 0.72), rgb(116, 128, 134), M.SmoothPlastic, { CanCollide = false, Reflectance = 0.35 })
+do -- one handprint, a little too long in the fingers
+	local hand = CF(-14.4, 5.9, 0.78) * CFrame.Angles(0, 0, -0.18)
+	local smear = rgb(62, 38, 34)
+	local flat = CFrame.Angles(0, math.rad(90), 0)
+	local function dab(wide, x, y) prop("mirror", 0, 0, V(0.03, wide, wide), hand * CF(x, y, 0) * flat, smear, nil, { Shape = cyl }) end
+	dab(0.7, 0, 0) dab(0.5, 0.08, -0.22) dab(0.46, -0.12, 0.12)
+	for _, f in { { -0.27, 0.72, 0.17 }, { -0.09, 0.9, 0.05 }, { 0.1, 0.86, -0.06 }, { 0.27, 0.66, -0.2 }, { -0.36, 0.42, 0.85 } } do
+		local way = CFrame.Angles(0, 0, f[3])
+		local from = CF(f[1], f[3] > 0.5 and 0.02 or 0.24, 0) * way
+		prop("mirror", 0, 0, V(0.13, f[2], 0.03), hand * from * CF(0, f[2] / 2, 0), smear)
+		for k = 1, 2 do local at = (from * CF(0, f[2] * k / 2, 0)).Position dab(k == 2 and 0.19 or 0.16, at.X, at.Y) end
+	end
+	for i = -1, 1 do prop("mirror", 0, 0, V(0.045, 0.8 + i * 0.3, 0.02), CF(-14.4 + i * 0.19, 5.2 - i * 0.12, 0.78), smear) end -- where it ran
+end
+
+job("picture1", V(-4.2, 5.6, 17.4), "Straighten the picture")
+for state = 0, 1 do -- crooked, then straight
+	local at = CF(-5.34, 7.2, 17.4) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, state == 0 and 0.3 or 0)
+	local a, b = state, state == 0 and 0 or 9
+	local function bit(w, h, x, y, z, color, mat, turn) prop("picture", a, b, V(w, h, 0.06), at * CF(x, y, z) * CFrame.Angles(0, 0, turn or 0), color, mat) end
+	bit(3.1, 2.5, 0, 0, 0.02, BRASS, M.Wood)
+	bit(2.6, 2, 0, 0, 0.06, rgb(66, 74, 88), M.Fabric) -- the house at dusk
+	bit(2.6, 0.62, 0, -0.69, 0.08, rgb(52, 60, 46), M.Fabric)
+	bit(1.1, 0.7, 0.1, -0.2, 0.1, rgb(116, 128, 132), M.Fabric)
+	bit(1.3, 0.24, 0.1, 0.22, 0.11, rgb(62, 40, 38), M.Fabric)
+	bit(0.2, 0.36, 0.1, -0.37, 0.12, rgb(116, 40, 40), M.Fabric)
+	bit(0.16, 0.18, 0.44, -0.12, 0.12, rgb(236, 190, 104), M.Fabric)
+	bit(0.06, 0.34, -0.8, -0.44, 0.12, rgb(16, 16, 18), M.Fabric) -- and somebody in the garden
+end
+
+job("mop1", V(23.8, 4, 2), "Take the mop")
+P("Bucket", V(1.2, 1.3, 1.3), CF(22.8, 1.6, 1.6) * up, rgb(96, 108, 116), M.Metal, { Shape = cyl })
+P("BucketWater", V(0.02, 1.12, 1.12), CF(22.8, 2.21, 1.6) * up, rgb(54, 60, 58), M.Glass, { Shape = cyl, CanCollide = false })
+for _, r in { { 0, 0 }, { 2, 9 } } do -- gone while somebody has it
+	local at = CF(24.15, 3.6, 1) * CFrame.Angles(-0.1, 0, -0.05)
+	prop("mop", r[1], r[2], V(4.4, 0.16, 0.16), at * CF(0, 0.15, 0) * up, rgb(150, 112, 70), M.Wood, { Shape = cyl })
+	prop("mop", r[1], r[2], V(0.18, 0.4, 0.4), at * CF(0, -2, 0) * up, rgb(120, 122, 124), M.Metal, { Shape = cyl })
+	for k = 0, 9 do prop("mop", r[1], r[2], V(0.15, 0.72, 0.15), at * CF(0, -1.98, 0) * CFrame.Angles(0, k * 0.63, 0) * CF(0.2, -0.28, 0) * CFrame.Angles(0, 0, 0.42 + k % 3 * 0.1), rgb(190 - k % 3 * 12, 184 - k % 3 * 12, 168 - k % 3 * 12), M.Fabric) end
+end
+job("mop2", V(0, 1.8, -5), "Mop the floor")
+for i = 0, 8 do -- bare wet feet, in from the front door
+	local s = i % 2 * 2 - 1
+	local at = CF(s * 0.55, 1.12, -18.4 + i * 2.3) * CFrame.Angles(0, s * -0.12, 0)
+	prop("mop", 0, 1, V(0.03, 0.62, 0.62), at * CF(0, 0, 0.3) * up, rgb(44, 20, 20), nil, { Shape = cyl })
+	prop("mop", 0, 1, V(0.34, 0.03, 0.8), at * CF(0, 0, -0.15), rgb(44, 20, 20), nil)
+	prop("mop", 0, 1, V(0.03, 0.5, 0.5), at * CF(0, 0, -0.55) * up, rgb(44, 20, 20), nil, { Shape = cyl })
+end
+
+job("post1", V(-3.2, 2, -17), "Pick up the letters")
+for i, l in { { -3.3, -17.4, 0.4 }, { -2.7, -16.8, -0.5 }, { -3.7, -16.6, 1.3 }, { -3, -17.9, 2.2 } } do
+	local at = CF(l[1], 1.1 + i * 0.012, l[2]) * CFrame.Angles(0, l[3], 0)
+	prop("post", 0, 0, V(1.05, 0.03, 0.68), at, rgb(220 - i * 9, 208 - i * 9, 180 - i * 8))
+	prop("post", 0, 0, V(0.16, 0.02, 0.18), at * CF(0.38, 0.02, 0.2), rgb(150, 44, 44))
+end
+job("post2", V(25, 4.8, -2.8), "Leave the letters")
+for i = 0, 3 do prop("post", 2, 2, V(0.7, 0.04, 1.05), CF(25.7, 4.28 + i * 0.045, -3) * CFrame.Angles(0, i * 0.22 - 0.3, 0), rgb(220 - i * 9, 208 - i * 9, 180 - i * 8)) end
+
+for i, t in { { 14, -20.5, 0 }, { 19.4, 20.4, math.pi }, { -26.5, 8.2, math.pi / 2 } } do -- each one snaps shut as you look at it
+	local at = CF(t[1], 1.14, t[2]) * CFrame.Angles(0, t[3], 0)
+	job("trap" .. i, at * CF(0, 0.9, 0.8).Position, "Check the trap")
+	P("TrapBoard", V(1.1, 0.12, 2), at, rgb(168, 130, 84), M.Wood, { CanCollide = false })
+	P("TrapSpring", V(0.8, 0.16, 0.16), at * CF(0, 0.12, 0), rgb(140, 142, 144), M.Metal, { Shape = cyl, CanCollide = false })
+	prop("trap", 0, i - 1, V(0.44, 0.1, 0.4), at * CF(0, 0.1, 0.6), rgb(212, 172, 78)) -- cheese
+	for shut = 0, 1 do
+		local a, b = shut == 0 and 0 or i, shut == 0 and i - 1 or 9
+		local side = shut == 0 and -1 or 1
+		for _, x in { -0.4, 0.4 } do prop("trap", a, b, V(0.07, 0.07, 0.8), at * CF(x, 0.14, side * 0.42), rgb(176, 178, 180), M.Metal) end
+		prop("trap", a, b, V(0.87, 0.07, 0.07), at * CF(0, 0.14, side * 0.82), rgb(176, 178, 180), M.Metal)
+	end
+	for h = 0, 4 do prop("trap", i, 3, V(0.014, 0.014, 0.7 + h * 0.1), at * CF(-0.3 + h * 0.14, 0.2, 0.95) * CFrame.Angles(0.06, h * 0.3 - 0.6, 0), rgb(176, 176, 172), M.Fabric) end -- hair
+end
+
+job("tea1", V(23.6, 4.8, -16.8), "Make some tea")
+P("Kettle", V(1, 1.1, 1.1), CF(25.4, 5.14, -16.8) * up, rgb(120, 46, 44), M.Metal, { Shape = cyl, CanCollide = false })
+P("KettleLid", V(0.8, 0.5, 0.8), V(25.4, 5.68, -16.8), rgb(104, 40, 38), M.Metal, { Shape = ball, CanCollide = false })
+P("KettleKnob", V(0.2, 0.2, 0.2), V(25.4, 5.98, -16.8), rgb(30, 28, 30), nil, { Shape = ball, CanCollide = false })
+P("KettleSpout", V(0.8, 0.24, 0.24), CF(24.72, 5.3, -16.8) * CFrame.Angles(0, 0, -0.6), rgb(120, 46, 44), M.Metal, { Shape = cyl, CanCollide = false })
+job("tea2", V(-19.7, 4, -17.2), "Leave the tea")
+P("SideTable", V(0.2, 2, 2), CF(-19.8, 3.5, -18.2) * up, WOOD, M.Wood, { Shape = cyl })
+P("SideTableLeg", V(2.4, 0.35, 0.35), CF(-19.8, 2.25, -18.2) * up, DARK, M.Wood, { Shape = cyl })
+P("SideTableFoot", V(0.15, 1.3, 1.3), CF(-19.8, 1.08, -18.2) * up, DARK, M.Wood, { Shape = cyl })
+P("Doily", V(0.03, 1.3, 1.3), CF(-19.8, 3.61, -18.2) * up, rgb(214, 204, 184), M.Fabric, { Shape = cyl, CanCollide = false })
+prop("tea", 2, 2, V(0.05, 0.86, 0.86), CF(-19.8, 3.65, -18.2) * up, rgb(222, 214, 196), nil, { Shape = cyl })
+prop("tea", 2, 2, V(0.44, 0.52, 0.52), CF(-19.8, 3.88, -18.2) * up, rgb(222, 214, 196), nil, { Shape = cyl })
+prop("tea", 2, 2, V(0.02, 0.44, 0.44), CF(-19.8, 4.1, -18.2) * up, rgb(104, 58, 30), nil, { Shape = cyl })
+prop("tea", 2, 2, V(0.2, 0.26, 0.08), V(-19.46, 3.9, -18.2), rgb(222, 214, 196))
+
+job("piano1", V(-10.8, 4.2, 17.8), "Play the piano")
+-- MORE JOBS END
+
 -- Hiding places. Each has two seats, side by side, and a seat is where that player's camera sits. The cloth and wood around it is in Extras.
 section("Hiding")
 local function hide(name, partCF, size, viewCF, label, apart)

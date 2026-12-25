@@ -14,6 +14,8 @@ return function(ui)
 	local PIECES = {
 		Wardrobe = { "DoorTop", "DoorLow" }, UnderBed = { "Vintage Bed" }, UnderTable = { "Table" }, UnderConsole = { "Console" }, BehindSofa = { "Couch", "MeshPart" }, BehindBoxes = { "Box" },
 		cat1 = { "Tin" }, dust1 = { "MeshPart" }, table1 = { "CounterTop" }, clock1 = { "Part" }, laundry1 = { "Prop" }, plant2 = { "Prop" },
+		bin1 = { "Bin", "Prop" }, bin2 = { "Crate" }, bed1 = { "Vintage Bed" }, mirror1 = { "MirrorFrame" }, picture1 = { "Prop" }, mop1 = { "Prop", "Bucket" }, mop2 = { "Prop" }, post1 = { "Prop" },
+		post2 = { "CounterTop" }, trap1 = { "TrapBoard" }, trap2 = { "TrapBoard" }, trap3 = { "TrapBoard" }, tea1 = { "Kettle" }, tea2 = { "SideTable" }, piano1 = { "Old Piano" },
 	}
 	local function whole(p) -- a store model counts as one thing
 		local m = p

@@ -58,6 +58,10 @@ A bus depot ("Depot" section) and its waiting room ("Lobby" section) in `tools/b
 
 Sounds, both free from Pro Sound Effects on the Creator Store: engine `9112938032` (1951 Chevy Suburban Truck 2), van doors `9116887564` (Metal Tank Impact).
 
+## Piano
+
+The piano job plays `9042154951`, "Something Peculiar (sting)", free from APMOfficial on the Creator Store.
+
 ## Page art (`art/`)
 
 Icon, group emblem, five badge pictures and four thumbnails. All are captures of the game's rooms and its earlier characters, so they need taking again, with lettering in Special Elite. The page and badge text is in `art/roblox-page.md`.

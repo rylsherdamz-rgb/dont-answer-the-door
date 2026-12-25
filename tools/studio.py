@@ -21,6 +21,7 @@ SCRIPTS = [  # file, parent service, folder, class, name
     ("src/client/Hiding.luau", "StarterPlayer.StarterPlayerScripts", "DoorGame", "ModuleScript", "Hiding"),
     ("src/client/Endings.luau", "StarterPlayer.StarterPlayerScripts", "DoorGame", "ModuleScript", "Endings"),
     ("src/client/Guide.luau", "StarterPlayer.StarterPlayerScripts", "DoorGame", "ModuleScript", "Guide"),
+    ("src/client/Latch.luau", "StarterPlayer.StarterPlayerScripts", "DoorGame", "ModuleScript", "Latch"),
     ("src/client/Tutorial.luau", "StarterPlayer.StarterPlayerScripts", "DoorGame", "ModuleScript", "Tutorial"),
     ("src/client/Extras.luau", "StarterPlayer.StarterPlayerScripts", "DoorGame", "ModuleScript", "Extras"),
     ("src/client/Client.luau", "StarterPlayer.StarterPlayerScripts", "DoorGame", "LocalScript", "Client"),

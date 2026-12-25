@@ -90,6 +90,7 @@ return {
 		Glass = "rbxassetid://9114592716",
 		Ring = "rbxassetid://9114566732",
 		Slam = "rbxassetid://9114129572",
+		Piano = "rbxassetid://9042154951",
 	},
 
 	Roles = {
@@ -145,7 +146,7 @@ return {
 		},
 	},
 	-- Jobs for the quiet time. Each step has a spot in the house called <id><step>. "done" is what you learn about Edith.
-	ChoresPerNight = 4,
+	ChoresPerNight = { 4, 5, 6, 6 }, -- by how many are in the house
 	ChorePay = 10,
 	Chores = {
 		{ id = "dishes", steps = { "Clear the kitchen table", "Wash the dishes in the sink" }, done = "One cup has fresh lipstick on it. It isn't yours." },
@@ -155,6 +156,15 @@ return {
 		{ id = "dust", steps = { "Dust the living room bookcase" }, done = "A photo falls out. Edith, with all her neighbours at her table." },
 		{ id = "cat", steps = { "Get cat food from the utility room", "Fill the bowl in the kitchen" }, done = "You've never seen a cat here. The bowl is always empty by morning." },
 		{ id = "table", steps = { "Take a plate from the kitchen counter", "Set a place for Edith" }, done = "One place set for Edith. She'd have liked that." },
+		{ id = "bin", steps = { "Tie up the rubbish in the kitchen", "Put the bag in the utility crate" }, done = "There are photographs in the bag. All of them are of you." },
+		{ id = "bed", steps = { "Make Edith's bed" }, done = "The sheets are still warm. Nobody has slept here." },
+		{ id = "mirror", steps = { "Wipe the bedroom mirror" }, done = "The handprint was on the inside of the glass." },
+		{ id = "picture", steps = { "Straighten the picture in the hall" }, done = "Your name is written on the back. The ink is old." },
+		{ id = "mop", steps = { "Get the mop from the utility room", "Mop the footprints in the hall" }, done = "The footprints only go one way. In." },
+		{ id = "post", steps = { "Pick up the letters by the door", "Leave them on the kitchen counter" }, done = "They're all for Edith. The newest was posted today." },
+		{ id = "trap", steps = { "Check the kitchen mousetrap", "Check the utility room mousetrap", "Check the bedroom mousetrap" }, done = "All three have snapped shut. There's only grey hair in them." },
+		{ id = "tea", steps = { "Make a cup of tea at the stove", "Leave the tea by the armchair" }, done = "Edith had one every night at this hour. You look back, and it's half gone." },
+		{ id = "piano", steps = { "Play Edith's song on the piano" }, sound = "Piano", done = "You stopped playing before the song did." },
 	},
 	Items = { aid = "a first aid box", flowers = "a bunch of flowers", wreath = "a wreath", candle = "a candle", pie = "a pie", umbrella = "an umbrella", pizza = "a pizza box", parcel = "a parcel", radio = "a radio", clipboard = "a clipboard", toolbox = "a toolbox", lantern = "a lantern" },
 	-- Difficulty. Winning moves you to the next night; the last row repeats.

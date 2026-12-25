@@ -461,7 +461,7 @@ local function pickChores()
 	for at, id in force.jobs or {} do -- tests can ask for certain jobs
 		for i, c in bag do if c.id == id then bag[at], bag[i] = bag[i], bag[at] break end end
 	end
-	for i = 1, Config.ChoresPerNight do chores[i] = { job = bag[i], stage = 0 } end
+	for i = 1, force.jobs and #force.jobs or Config.ChoresPerNight[math.clamp(#Players:GetPlayers(), 1, 4)] do chores[i] = { job = bag[i], stage = 0 } end
 	for _, c in Config.Chores do dress(c.id, 9) end
 	for _, t in chores do dress(t.job.id, 0) end
 	tellChores()
@@ -481,6 +481,7 @@ for _, c in Config.Chores do
 					choreSpots(true)
 					if i == #c.steps then
 						set("Money", (get("Money") or 0) + Config.ChorePay)
+						if c.sound then sound(c.sound) end
 						caption(c.done)
 					end
 				end
@@ -916,7 +917,25 @@ end
 local windows = map.Windows:GetChildren()
 for k = #windows, 1, -1 do if not windows[k]:FindFirstChild("Lock") then table.remove(windows, k) end end
 local held = false
-for _, w in windows do w.Lock.Triggered:Connect(function(p) if living(p) then held = true end end) end
+local function mark(w, state) -- what the players see it do; see Latch
+	w:SetAttribute("Since", workspace:GetServerTimeNow())
+	w:SetAttribute("Holder", nil)
+	w:SetAttribute("State", state)
+end
+for _, w in windows do
+	w.Lock.Triggered:Connect(function(p)
+		if not living(p) or w:GetAttribute("State") ~= "rattle" then return end
+		held = true
+		mark(w, "locked")
+	end)
+	w.Lock.PromptButtonHoldBegan:Connect(function(p)
+		if not living(p) or w:GetAttribute("Holder") or w:GetAttribute("State") ~= "rattle" then return end
+		w:SetAttribute("Held", workspace:GetServerTimeNow())
+		w:SetAttribute("HoldTime", p:GetAttribute("Role") == "Fixer" and 1 or 2)
+		w:SetAttribute("Holder", p.UserId)
+	end)
+	w.Lock.PromptButtonHoldEnded:Connect(function(p) if w:GetAttribute("Holder") == p.UserId then w:SetAttribute("Holder", nil) end end)
+end
 
 local lastWindow
 local function atGlass(m, at, side) -- whatever its size, its face is in the window and its hands are on the glass
@@ -935,7 +954,11 @@ end
 local LANDING = { ["Living room"] = Vector3.new(-17, 4, -13.5), Kitchen = Vector3.new(18, 4, -16.5), Bedroom = Vector3.new(-14, 4, 10), ["Utility room"] = Vector3.new(16, 4, 14.5) }
 local OVER = { ["Living room"] = { 5, 3.6, 7 }, Kitchen = { 5, 1, 1 }, Bedroom = { 5, 3.6, 11.5 }, ["Utility room"] = { 6, 1, 1 } } -- the sill, what stands behind it, and how far that reaches
 local broken = {}
-local function mend() for g, t in broken do g.Transparency = t end table.clear(broken) end
+local function mend()
+	for g, t in broken do g.Transparency = t end
+	table.clear(broken)
+	for _, w in windows do if w:GetAttribute("State") then mark(w, nil) end end
+end
 local function climbIn(m, w)
 	local out = w.Outside.WorldCFrame.Position
 	for _, g in map:GetDescendants() do
@@ -993,6 +1016,7 @@ local function attack(kind)
 	faceLight(m, 3.2)
 	m.Parent = workspace
 	set("Window", w.Name)
+	mark(w, "rattle")
 	w.Lock.Enabled = true
 	caption("Something is at the window: " .. string.lower(w.Name) .. ". Lock it!")
 	task.delay(1, voice, kind, any(Config.Growl[kind].window), m)
@@ -1010,6 +1034,14 @@ local function attack(kind)
 	w.Bang:Stop()
 	set("Window", nil)
 	local kept_ = held or mine ~= run
+	if w:GetAttribute("State") == "locked" then
+		task.wait(0.55) -- one last blow, and it holds
+		w.Bang.TimePosition = 0
+		w.Bang:Play()
+		task.delay(0.9, function() if get("Window") == nil then w.Bang:Stop() end end)
+		task.wait(0.35)
+		task.delay(25, function() if w:GetAttribute("State") == "locked" then mark(w, nil) end end) -- an old latch: it works loose
+	else mark(w, not kept_ and not shield and "in" or nil) end
 	if kept_ or shield then -- it drops off the glass and runs
 		m.Name = "Leaving"
 		local at = m:GetPivot()
@@ -2264,6 +2296,8 @@ if RunService:IsStudio() then -- lets tests see the plan and skip waiting; never
 			return tostring(grant({ PlayerId = Players:GetPlayers()[1].UserId, ProductId = a[2], PurchaseId = a[3] }))
 		end
 		if what == "chores" then return chores end
+		if what == "attack" then task.spawn(attack, a) end
+		if what == "repick" then force.jobs = a pickChores() end
 		if what == "candles" then setCandles(a) end
 		if what == "blackout" then blackout() end
 		if what == "event" then task.spawn(runEvent, a) end

@@ -16,7 +16,7 @@ local Voice = require(script.Parent:WaitForChild("Voice"))
 local Act, Tell, State = folder:WaitForChild("Act"), folder:WaitForChild("Tell"), folder:WaitForChild("State")
 local map = workspace:WaitForChild("Map")
 local camera = workspace.CurrentCamera
-for _, path in { "Kitchen.ListStation.GuestList", "Utility.FuseStation.Fuse", "Door.DoorStation.Peep", "Kitchen.PhoneStation.Phone", "Windows.Bedroom.Lock", "Switches.Hall.Switch", "Switches.Utility room.Switch", "LivingRoom.RadioStation.Radio", "Bedroom.DiaryStation.Diary", "Chores.table2.Chore", "Depot.VanInside6.Gui.Time", "Depot.Zone6", "Lobby.Fixer.Role", "Lobby.dark.Gui.Title", "Security.CamStreet", "Door.PeepCam",
+for _, path in { "Kitchen.ListStation.GuestList", "Utility.FuseStation.Fuse", "Door.DoorStation.Peep", "Kitchen.PhoneStation.Phone", "Windows.Bedroom.Lock", "Switches.Hall.Switch", "Switches.Utility room.Switch", "LivingRoom.RadioStation.Radio", "Bedroom.DiaryStation.Diary", "Chores.piano1.Chore", "Depot.VanInside6.Gui.Time", "Depot.Zone6", "Lobby.Fixer.Role", "Lobby.dark.Gui.Title", "Security.CamStreet", "Door.PeepCam",
 	"Security.CamPorch", "Security.CamGarden", "Security.CamSide" } do -- the house may still be arriving
 	local at = map
 	for part in string.gmatch(path, "[^.]+") do at = at:WaitForChild(part) end
@@ -855,6 +855,7 @@ extras = require(script.Parent:WaitForChild("Extras"))({
 	end,
 })
 lastScenes = Endings.new({ map = map, Looks = folder:WaitForChild("Looks"), State = State, play = play, stop = function(name) tracks[name]:Stop() end, door = door, talk = Motion.talk })
+require(script.Parent:WaitForChild("Latch"))({ map = map, me = me, Config = Config, Hands = Hands })
 guide = require(script.Parent:WaitForChild("Guide"))({ map = map, State = State, me = me, Config = Config, open = function() return open end })
 guide.changed = function() refresh() end
 for _, k in { "scare", "shop", "quiz", "cups", "judged" } do handle[k] = extras[k] end

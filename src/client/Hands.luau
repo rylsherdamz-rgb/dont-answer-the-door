@@ -63,7 +63,29 @@ local THINGS = {
 		add(V3(0.18, 0.53, 0.53), CF(0, 0.12, -0.24) * up, rgb(238, 226, 200), M.SmoothPlastic, "Cylinder")
 		for _, y in { -0.11, 0.35 } do add(V3(0.04, 0.54, 0.54), CF(0, y, -0.24) * up, rgb(170, 172, 176), M.Metal, "Cylinder") end
 	end,
+	bin = function(add) -- a tied rubbish bag, hanging from the fist
+		add(V3(0.2, 0.34, 0.2), CF(0, -0.02, 0), rgb(34, 36, 38), M.Fabric)
+		add(V3(0.5, 0.5, 0.5), CF(0, -0.32, 0), rgb(34, 36, 38), M.SmoothPlastic, "Ball")
+		add(V3(1.05, 1.05, 1.05), CF(0, -0.8, 0), rgb(40, 42, 44), M.SmoothPlastic, "Ball")
+	end,
+	mop = function(add)
+		add(V3(3.4, 0.12, 0.12), CF(0, 0.3, 0) * up, rgb(150, 112, 70), M.Wood, "Cylinder")
+		add(V3(0.14, 0.3, 0.3), CF(0, 1.95, 0) * up, rgb(120, 122, 124), M.Metal, "Cylinder")
+		for i = 0, 7 do add(V3(0.13, 0.62, 0.13), CF(0, 2.05, 0) * ANG(0, i * math.pi / 4, 0) * CF(0.2, 0.12, 0) * ANG(0, 0, -0.5), rgb(196, 190, 174), M.Fabric) end
+	end,
+	post = function(add) -- a handful of envelopes
+		for i = 0, 2 do add(V3(0.62, 0.03, 0.94), CF(0.03 * i, 0.03 + i * 0.04, -0.34) * ANG(0, i * 0.16 - 0.16, 0), rgb(214 - i * 14, 202 - i * 14, 174 - i * 10), M.SmoothPlastic) end
+		add(V3(0.13, 0.03, 0.15), CF(0.26, 0.135, -0.62) * ANG(0, 0.16, 0), rgb(150, 44, 44), M.SmoothPlastic)
+	end,
+	tea = function(add)
+		add(V3(0.05, 0.86, 0.86), CF(0, 0.03, -0.3) * up, rgb(222, 214, 196), M.SmoothPlastic, "Cylinder")
+		add(V3(0.4, 0.5, 0.5), CF(0, 0.25, -0.3) * up, rgb(222, 214, 196), M.SmoothPlastic, "Cylinder")
+		add(V3(0.02, 0.42, 0.42), CF(0, 0.45, -0.3) * up, rgb(104, 58, 30), M.SmoothPlastic, "Cylinder")
+		add(V3(0.2, 0.24, 0.07), CF(0.3, 0.26, -0.3), rgb(222, 214, 196), M.SmoothPlastic)
+	end,
 }
+
+THINGS.latch = function() end -- an empty hand, reaching for a window
 
 local function piece(size, cf, color, material, shape, parent)
 	local p = Instance.new("Part")
@@ -88,13 +110,21 @@ local slots = {} -- "right" and "left": what is in each hand, and how far it has
 local look, bob = CF(), 0
 local shown = {}
 
+local FLAT = { dishes = true, table = true, laundry = true, cat = true, post = true, tea = true } -- carried on an open palm
 local function raise(side, kind) -- a hand, a sleeve and the thing in it
 	local m = build(kind)
 	local flip = side == "left" and -1 or 1
 	local tone, cloth = rgb(84, 54, 36), rgb(58, 66, 60) -- worn leather gloves
-	local palm = kind == "phone" and CF(0.04, 0, 0.1) or (kind == "dishes" or kind == "table" or kind == "laundry" or kind == "cat") and CF(0, -0.12, 0) or CF(0, -0.05, 0.02)
+	local palm = kind == "phone" and CF(0.04, 0, 0.1) or FLAT[kind] and CF(0, -0.12, 0) or CF(0, -0.05, 0.02)
 	piece(V3(0.44, 0.44, 0.44), palm, tone, M.Leather, "Ball", m)
-	if kind == "dishes" or kind == "table" or kind == "laundry" or kind == "cat" then -- flat on the palm, thumb over the rim
+	if kind == "latch" then -- open, fingers up
+		for i = 0, 3 do
+			local x, long = -0.21 + i * 0.14, 0.4 + (i == 1 and 0.05 or i == 2 and 0.08 or i == 0 and -0.06 or 0)
+			piece(V3(long, 0.14, 0.14), palm * CF(x, 0.3, -0.04) * ANG(-0.25, 0, (1.5 - i) * 0.07) * up, tone, M.Leather, "Cylinder", m)
+			piece(V3(0.2, 0.13, 0.13), palm * CF(x * 1.12, 0.36 + long / 2, -0.16) * ANG(-0.9, 0, 0) * up, tone, M.Leather, "Cylinder", m)
+		end
+		piece(V3(0.36, 0.15, 0.15), palm * CF(0.3, 0.08, -0.06) * ANG(0, 0, 0.7), tone, M.Leather, "Cylinder", m)
+	elseif FLAT[kind] then -- flat on the palm, thumb over the rim
 		piece(V3(0.34, 0.14, 0.5), palm * CF(0, 0.02, -0.26), tone, M.Leather, nil, m)
 		piece(V3(0.3, 0.12, 0.12), palm * CF(0.18 * flip, 0.18, -0.12) * ANG(0, 0.9 * flip, 0), tone, M.Leather, "Cylinder", m)
 	else -- fingers wrapped round it
@@ -102,10 +132,10 @@ local function raise(side, kind) -- a hand, a sleeve and the thing in it
 		piece(V3(0.3, 0.13, 0.13), CF(-0.14 * flip, 0.12, 0.02) * across, tone, M.Leather, "Cylinder", m)
 	end
 	local wrist = palm.Position
-	local elbow = wrist + V3(0.42 * flip, -0.85, 1.25)
+	local elbow = wrist + (kind == "latch" and V3(-0.75, -0.9, 1) or V3(0.42 * flip, -0.85, 1.25))
 	local arm = CFrame.lookAt(wrist, elbow)
 	piece(V3(0.5, 0.27, 0.27), arm * CF(0, 0, -0.2) * across, tone, M.Leather, "Cylinder", m)
-	piece(V3(1.5, 0.42, 0.42), arm * CF(0, 0, -1.05) * across, cloth, M.Fabric, "Cylinder", m)
+	piece(V3(1.5, 0.42, 0.42), arm * CF(0, 0, -1.05) * across, cloth, M.Fabric, "Cylinder", m).Name = "Sleeve"
 	piece(V3(0.12, 0.48, 0.48), arm * CF(0, 0, -0.34) * across, cloth:Lerp(Color3.new(), 0.25), M.Fabric, "Cylinder", m)
 	m.WorldPivot = CF()
 	for _, p in m:GetChildren() do p.Anchored = true end
@@ -118,6 +148,7 @@ end
 local HOLD = { -- where each thing sits in front of the camera
 	flashlight = CF(0.72, -0.62, -1.3) * ANG(0.07, 0.07, 0), lantern = CF(0.78, -0.32, -1.6), phone = CF(1.02, -0.3, -1.3) * ANG(0.1, 0.55, -0.25),
 	dishes = CF(-0.72, -0.72, -1.4) * ANG(0.2, 0, 0), table = CF(-0.72, -0.72, -1.4) * ANG(0.35, 0, 0), laundry = CF(-0.75, -0.78, -1.45) * ANG(0.15, 0, 0), plant = CF(-0.8, -0.42, -1.45) * ANG(0, -0.25, 0), cat = CF(-0.7, -0.58, -1.35),
+	bin = CF(-0.85, -0.2, -1.5), mop = CF(-0.8, -0.5, -1.4) * ANG(-0.25, 0, 0.12), post = CF(-0.66, -0.6, -1.3) * ANG(0.35, 0.1, 0), tea = CF(-0.7, -0.62, -1.35),
 }
 local function slot(side, kind, dt)
 	local s = slots[side]
@@ -144,6 +175,7 @@ function Hands.update(dt, right, left, speed)
 	local rx, ry = lag:ToOrientation()
 	local wall = workspace:Raycast(cf.Position, cf.LookVector * 2.7, WALLS)
 	pull += ((wall and math.clamp(2.7 - wall.Distance, 0, 1.2) or 0) - pull) * (1 - math.exp(-dt * 16))
+	if Hands.reaching then left = nil end -- that hand is busy
 	for side, kind in { right = right or false, left = left or false } do
 		local s = slot(side, kind or nil, dt)
 		if s then
@@ -153,6 +185,23 @@ function Hands.update(dt, right, left, speed)
 			s.model:PivotTo(cf * ANG(math.clamp(rx, -0.25, 0.25) * 0.6, math.clamp(ry, -0.25, 0.25) * 0.6, 0) * sway * CF(0, -pull * 0.25, pull) * HOLD[s.kind] * ANG(-down * 0.7, 0, 0))
 		end
 	end
+end
+local arm -- your left arm, stretched out to a window
+function Hands.reach(window, point) -- in front of the eyes but in line with the point, so that it seems to touch it
+	Hands.reaching = window
+	if not window then
+		if arm then arm.model:Destroy() arm = nil end
+		return
+	end
+	arm = arm or { model = raise("left", "latch"), at = camera.CFrame * CF(-0.9, -1.6, -1.2) }
+	local cf, to = camera.CFrame, point - camera.CFrame.Position
+	local want = cf.Position + to.Unit * math.min(to.Magnitude, 2.5)
+	arm.at = cf.Rotation + arm.at.Position:Lerp(want, 0.35)
+	arm.model:PivotTo(arm.at)
+	local sleeve, shoulder = arm.model.Sleeve, cf * V3(-1.5, -1.75, -0.5)
+	local from = arm.at.Position + (shoulder - arm.at.Position).Unit * 0.3
+	sleeve.Size = V3((shoulder - from).Magnitude, 0.24, 0.24)
+	sleeve.CFrame = CFrame.lookAt(from:Lerp(shoulder, 0.5), shoulder) * across
 end
 function Hands.front() -- where the light leaves the torch
 	local s = slots.right
