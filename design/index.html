@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Don't Answer the Door</title>
+<meta name="claude:search" content="Game design plan for a co-op Roblox horror game about deciding who to let into a house at night. Read the player roles, visitors, monsters, rules, screens, controls and asset list, and try a clickable mock-up of the peephole screen. Dark oxblood page with drawn characters. Also a game design document or GDD.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Karla:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b0d14;--deep:#1a070c;--up:#42151f;--ink:#f6e8dc;--dim:#d3b3ab;--ac:#a5ece4}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(32px,5vw,68px) max(5vw,16px)}section>*,header>*{max-width:1240px;margin-inline:auto}
+section:nth-of-type(even){background:var(--deep)}
+h1,h2{font-family:"Abril Fatface",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(30px,4vw,42px)}h3{margin:0 0 4px;font-size:19px;line-height:1.25}
+p{margin:0 0 12px;max-width:68ch}section>p{margin-inline:auto;max-width:1240px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px;margin-top:24px}
+.game{background:#0d0406;border-radius:18px;padding:14px;box-shadow:0 18px 0 #14050a}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-weight:800;padding:2px 4px 10px}
+.view{position:relative}.view svg{display:block;width:100%;max-height:390px}
+#say{min-height:52px;margin:10px 4px;max-width:none}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:8px}
+button{font:800 16px Karla,sans-serif;min-height:46px;border:0;border-radius:10px;background:var(--up);color:var(--ink);cursor:pointer;padding:8px}
+button:hover{background:#5a1e2b}button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+.go{background:var(--ac);color:#10211f}.go:hover{background:#cff7f2}
+.pic{display:block;width:100%;height:230px;background:#5a1e2b;border-radius:12px;margin-bottom:12px}.mon .pic{background:#0d0406}
+b{color:var(--ac)}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid #6b2a37;vertical-align:top}th{color:var(--dim)}
+ol,ul{padding-left:22px;margin:12px auto}li{margin-bottom:8px}
+.shot{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.shot svg{width:100%;display:block;border-radius:10px;margin-bottom:10px;background:#0d0406}
+small{font-size:14px;color:var(--dim)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding-right:8px}}
+</style></head><body>
+<header><div class="hero"><div>
+<h1>Don't Answer the Door</h1>
+<p>A co-op horror game for 1 to 4 players. You're home at night and strangers keep knocking. Check each one, then let them in or send them away. Last until 6 AM.</p>
+<p>A night takes <b>8 minutes</b> and brings <b>8 visitors</b>, one a minute. The house has <b>3 candles</b>, and each serious mistake puts one out.</p>
+<p>Try the door screen here. The visitors are samples.</p></div>
+<div class="game"><div class="bar"><span id="clock"></span><span id="lives"></span><span id="cash"></span></div>
+<div class="view" id="view"></div><p id="say" aria-live="polite"></p>
+<div class="row" id="checks"></div><div class="row" id="acts"></div></div></div></header>
+
+<section><h2>Four jobs, and any player can do any of them</h2>
+<p>Each player picks a role before the night starts. A role makes you better at one station but never locks the others, so one player leaving can't ruin the round. Playing alone, you get all four stations and more time per visitor.</p>
+<div class="scroll"><table><tr><th>Role</th><th>Job</th><th>Bonus</th></tr>
+<tr><td><b>Doorkeeper</b></td><td>Uses the peephole, asks questions, and lets visitors in or refuses them</td><td>Gets one extra question per visitor</td></tr>
+<tr><td><b>Watcher</b></td><td>Checks the porch, garden and side-window cameras</td><td>Cameras recover from static twice as fast</td></tr>
+<tr><td><b>Caller</b></td><td>Checks tonight's guest list and phones to confirm a story</td><td>Calls connect twice as fast</td></tr>
+<tr><td><b>Fixer</b></td><td>Resets fuses, locks windows and relights the hallway</td><td>Repairs take half as long</td></tr></table></div></section>
+
+<section><h2>Visitors: real people pass every check</h2>
+<p>This is the fairness rule. A human never shows a false clue, and a monster always fails at least one check. Letting humans in matters because each one helps.</p>
+<div class="grid" id="hum"></div></section>
+
+<section><h2>Monsters: each one fails a different check</h2>
+<p>No single station catches everything, so players have to talk. If one gets in, it hunts for 30 seconds while everyone hides.</p>
+<div class="grid mon" id="mon"></div></section>
+
+<section><h2>What each choice does</h2>
+<div class="scroll"><table><tr><th>Choice</th><th>Human</th><th>Monster</th></tr>
+<tr><td><b>Let in</b></td><td>+$50 and their help</td><td>Lose 1 candle and the hunt begins</td></tr>
+<tr><td><b>Refuse</b></td><td>No money, no help</td><td>+$50 and it leaves</td></tr>
+<tr><td><b>Ignore for 45 seconds</b></td><td>They leave</td><td>It tries a window, and the Fixer has 10 seconds to lock it</td></tr></table></div>
+<ul><li><b>Caught in a hunt:</b> you become a ghost until the next hour. Ghosts can still use the cameras, so nobody sits out.</li>
+<li><b>Win:</b> reach 6 AM with a candle lit. <b>Lose:</b> all candles go out, or everyone is a ghost at once.</li>
+<li><b>Between nights:</b> money buys outfits, door designs and flashlight colours. Nothing sold makes the night easier.</li></ul></section>
+
+<section><h2>Screens</h2><p>The screen stays almost empty while you walk. Controls only appear at a station, and leaving one is always a single button.</p>
+<div class="grid shot" id="shots"></div></section>
+
+<section><h2>How it feels to play</h2>
+<ol><li><b>Lobby, 20 seconds.</b> Pick a role on the porch. The night starts early if everyone is ready.</li>
+<li><b>Knock.</b> You hear it, a caption says where it came from, and the door gets a soft outline.</li>
+<li><b>Check.</b> Clues found by one player appear on a shared notepad for everyone.</li>
+<li><b>Decide.</b> Letting someone in means holding the button for one second, so there are no accidental taps.</li>
+<li><b>Result.</b> The game always says which clue gave the visitor away, so losing teaches you something.</li>
+<li><b>Morning.</b> See money earned and mistakes made, then play again in one tap.</li></ol>
+<p>The first night teaches by playing: visitor one is always human, and visitor two is always a Mimic with an obvious mistake.</p>
+<div class="scroll"><table><tr><th>Action</th><th>PC</th><th>Phone</th><th>Gamepad</th></tr>
+<tr><td>Use a station</td><td>E</td><td>Tap prompt</td><td>X</td></tr><tr><td>Leave a station</td><td>Q</td><td>Close button</td><td>B</td></tr>
+<tr><td>Flashlight</td><td>F</td><td>Thumb button</td><td>Y</td></tr><tr><td>Hide or crouch</td><td>C</td><td>Thumb button</td><td>Right stick</td></tr></table></div>
+<p style="margin-top:18px"><b>Comfort:</b> settings for softer scares and no flashing, captions for every important sound, and clues that never depend on colour alone. No blood or gore.</p></section>
+
+<section><h2>Assets to create</h2>
+<div class="scroll"><table><tr><th>Group</th><th>What's needed</th><th>How it gets made</th></tr>
+<tr><td><b>House</b></td><td>Hallway, living room, kitchen, bedroom, porch and garden</td><td>Built from parts in Studio</td></tr>
+<tr><td><b>Stations</b></td><td>Door with peephole, camera desk, phone and guest list, fuse box, 4 lockable windows</td><td>Built from parts and scripted</td></tr>
+<tr><td><b>Hiding spots</b></td><td>Wardrobe, under the bed, behind the curtain</td><td>Built from parts</td></tr>
+<tr><td><b>Characters</b></td><td>4 humans and 4 monsters, based on the drawings above</td><td>Roblox character rigs with custom faces and proportions</td></tr>
+<tr><td><b>Interface</b></td><td>Peephole, cameras, notepad, clock, candles, role cards, win and lose screens</td><td>Roblox UI, sized for phones first</td></tr>
+<tr><td><b>Sound</b></td><td>3 knock types, doorbell, static, footsteps, heartbeat, hunt music, morning birds</td><td>Roblox's audio library, checked for permission</td></tr></table></div></section>
+
+<section><h2>Build order</h2>
+<ol><li><b>First playable:</b> the house, door, cameras and guest list, all 4 humans, plus the Mimic and the Smiler. Works for 1 to 4 players.</li>
+<li><b>Full night:</b> phone, fuses and windows, plus the Long Guest and the Crawler.</li>
+<li><b>Reasons to return:</b> saved money, the shop and harder nights.</li>
+<li><b>Release:</b> phone testing, scare settings, icon and thumbnails.</li></ol>
+<p>The first playable answers the main question: is it fun to argue about who's at the door? If not, change the clues before adding more.</p></section>
+
+<script>{
+const $=i=>document.getElementById(i);
+const C={
+vale:{n:'Mrs. Vale',s:'#d9a78c',h:'#cfc8c4',t:'#7a5d8c',bun:1,d:'The neighbour. Let her in and she relights one candle.'},
+pip:{n:'Pip the courier',s:'#a86f4e',h:'#2a1712',t:'#c8453b',cap:'#c8453b',d:'Brings pizza. Everyone runs faster for one hour.'},
+reed:{n:'Officer Reed',s:'#8a5a40',h:'#1c1212',t:'#34506e',cap:'#263d57',badge:1,d:'Stays on the porch. The next monster is scared away.'},
+sam:{n:'Sam the electrician',s:'#e0b394',h:'#8a4526',t:'#c99a3d',beard:1,d:'Fixes the fuse box. The power stays on for two hours.'},
+mimic:{n:'The Mimic',s:'#d9a78c',h:'#cfc8c4',t:'#7a5d8c',bun:1,odd:1,d:'Copies a guest, but gets one thing wrong. Fails the guest list or a question.'},
+smile:{n:'The Smiler',s:'#e9ddd3',h:'#140a0c',t:'#241318',smile:1,d:'Never stops smiling. Leans closer every time you look through the peephole, so look twice.'},
+long:{n:'The Long Guest',s:'#9d8b86',h:'#140a0c',t:'#33242a',long:1,d:'Seems normal at the peephole. Only the camera shows how tall it is.'},
+crawl:{n:'The Crawler',s:'#776a6d',h:'#0c0607',t:'#1c1014',crawl:1,d:'Never knocks at the door. Goes for a window whenever the power is out.'}};
+const bust=c=>{const y=c.long?-62:c.crawl?70:0,k=c.long?90:0;
+return `<g transform="translate(0 ${y})${c.crawl?' rotate(-14 100 120)':''}">
+<path d="M28 ${290+k}Q26 180 72 170L128 170Q174 180 172 ${290+k}Z" fill="${c.t}"/><path d="M128 170Q174 180 172 ${290+k}H140Q146 210 118 172Z" fill="#000" opacity=".25"/>
+<path d="M84 ${140}h32v${34}q-16 14-32 0Z" fill="${c.s}"/><path d="M84 150q16 14 32 0v10q-16 12-32 0Z" fill="#000" opacity=".25"/>
+${c.bun?`<circle cx="100" cy="42" r="20" fill="${c.h}"/>`:''}
+<path d="M58 104Q52 48 100 46Q148 48 142 104Q142 ${c.long?170:154} 100 ${c.long?176:158}Q58 ${c.long?170:154} 58 104Z" fill="${c.s}"/>
+<path d="M142 104Q142 154 100 158Q126 140 126 60Q144 72 142 104Z" fill="#000" opacity=".16"/>
+<path d="M54 104Q46 40 100 38Q154 40 146 104Q138 72 100 70Q62 72 54 104Z" fill="${c.h}"/>
+${c.beard?`<path d="M60 116Q64 168 100 168Q136 168 140 116Q130 134 100 130Q70 134 60 116Z" fill="${c.h}"/>`:''}
+${c.cap?`<path d="M54 78Q56 32 100 32Q144 32 146 78Z" fill="${c.cap}"/><path d="M50 78h100q-4 14-50 12Q54 92 50 78Z" fill="#000" opacity=".5"/>`:''}
+${c.badge?'<path d="M136 202l12 5v12q-3 9-12 13q-9-4-12-13v-12Z" fill="#e7dfae"/>':''}
+${c.smile||c.long||c.crawl?`<circle cx="80" cy="102" r="12" fill="#0a0304"/><circle cx="120" cy="102" r="12" fill="#0a0304"/><circle cx="80" cy="102" r="3" fill="#fff"/><circle cx="120" cy="102" r="3" fill="#fff"/>`:`<ellipse cx="80" cy="102" rx="7" ry="5" fill="#fff"/><ellipse cx="120" cy="102" rx="7" ry="5" fill="#fff"/><circle cx="${c.odd?75:81}" cy="102" r="3.5" fill="#1a0c0c"/><circle cx="${c.odd?125:121}" cy="102" r="3.5" fill="#1a0c0c"/>`}
+${c.smile?'<path d="M64 122Q100 134 136 122Q128 154 100 154Q72 154 64 122Z" fill="#0a0304"/><path d="M68 127Q100 138 132 127L129 136Q100 146 71 136Z" fill="#f4efe2"/>':c.long?'<path d="M88 146h24" stroke="#0a0304" stroke-width="5"/>':`<path d="M86 134q14 ${c.crawl?-8:8} 28 0" fill="none" stroke="#4a1f1c" stroke-width="4" stroke-linecap="round"/>`}</g>`};
+const cards=(id,ks)=>$(id).innerHTML=ks.map(k=>`<div><svg class="pic" viewBox="0 ${k=='long'?-40:20} 200 ${k=='long'?290:230}" role="img" aria-label="Drawing of ${C[k].n}">${bust(C[k])}</svg><h3>${C[k].n}</h3><p>${C[k].d}</p></div>`).join('');
+cards('hum',['vale','pip','reed','sam']);cards('mon',['mimic','smile','long','crawl']);
+
+const peep=(c,z=1)=>`<svg viewBox="0 0 400 300" role="img" aria-label="Peephole view of ${c.n}"><defs><clipPath id="p"><circle cx="200" cy="150" r="140"/></clipPath><radialGradient id="g"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient><linearGradient id="s" y2="1" x2="0"><stop stop-color="#27485a"/><stop offset="1" stop-color="#6f8f8c"/></linearGradient></defs>
+<rect width="400" height="300" fill="#4d1c20"/><path d="M40 0v300M360 0v300" stroke="#2e0d12" stroke-width="8"/><circle cx="200" cy="150" r="150" fill="#b08d5b"/><circle cx="200" cy="150" r="143" fill="#3a2614"/>
+<g clip-path="url(#p)"><rect width="400" height="300" fill="url(#s)"/><circle cx="280" cy="70" r="20" fill="#e9f3e6"/><path d="M50 200l40-70 34 50 40-80 46 90 50-60 90 80v90H50Z" fill="#1c333c"/><path d="M50 232h300v70H50Z" fill="#2b2023"/><path d="M92 0h16v300H92ZM300 0h16v300h-16Z" fill="#d8cdbf"/><path d="M50 210h50M310 210h40" stroke="#d8cdbf" stroke-width="9"/>
+<g transform="translate(${200-100*z} ${150-105*z}) scale(${z})">${bust(c)}</g><circle cx="200" cy="150" r="141" fill="url(#g)"/></g></svg>`;
+const cam=(b,tall)=>`<svg viewBox="0 0 400 300" role="img" aria-label="Porch camera view"><rect width="400" height="300" fill="#152b2b"/><path d="M0 210h400v90H0Z" fill="#234240"/><path d="M230 70h110v150H230Z" fill="#3f6b66"/><path d="M245 84h80v136h-80Z" fill="#1b3634"/><circle cx="312" cy="156" r="4" fill="#a5ece4"/>${b?`<g fill="#a5ece4"><circle cx="190" cy="${tall?48:122}" r="17"/><path d="M166 ${tall?70:144}h48l6 ${tall?80:52}h-12v${tall?88:42}h-36v-${tall?88:42}h-12Z"/></g>`:''}<path d="M0 ${40}h400M0 118h400M0 187h400M0 262h400" stroke="#a5ece4" opacity=".15" stroke-width="3"/><text x="16" y="30" fill="#a5ece4" font-size="16" font-family="monospace">Porch camera</text></svg>`;
+
+const V=[{c:'pip',m:0,say:'"Pizza! One large, already paid for."',list:'Guest list: "Pizza, about 12:30." That matches.',ask:'"Who ordered?" "Says Upstairs Bedroom on the box." That matches the order.'},
+{c:'mimic',m:1,say:'"It\'s Mrs. Vale from next door, dear."',list:'Guest list: "Mrs. Vale, bringing her cat." There is no cat.',ask:'"What\'s your cat called?" "...I have never had a cat."'},
+{c:'smile',m:1,say:'"Hello. Hello. Hello."',list:'Nobody like this is on the guest list.',ask:'"What do you want?" It just keeps smiling.'},
+{c:'long',m:1,as:'sam',say:'"Electrician. You called about the fuses?"',list:'Guest list: "Electrician, late." That matches.',ask:'"Your name?" "Sam." That matches.',tall:1},
+{c:'sam',m:0,say:'"Sorry I\'m late. Here for the fuse box."',list:'Guest list: "Electrician, late." That matches.',ask:'"Your name?" "Sam." That matches.'}];
+let i=0,life=3,money=0,done=0,look=0;
+const why={mimic:'The missing cat gave it away.',smile:'It was off the list and leaning closer.',long:'Only the camera showed its real height.'};
+const hud=()=>{$('clock').textContent=`${i?i:12}:00 AM`;$('lives').textContent=`Candles: ${life} of 3`;$('cash').textContent=`$${money}`};
+const btn=(id,a)=>{$(id).innerHTML=a.map((x,n)=>`<button id="${id}${n}" class="${x[2]||''}">${x[0]}</button>`).join('');a.forEach((x,n)=>$(id+n).onclick=x[1])};
+const face=()=>C[V[i].as||V[i].c];
+const start=()=>{const v=V[i];done=0;look=0;hud();$('view').innerHTML=peep(face());$('say').textContent=v.say;
+btn('checks',[['Look again',()=>{look++;$('view').innerHTML=peep(face(),v.c=='smile'?1+Math.min(look,3)*.25:1);$('say').textContent=v.c=='smile'?'It is closer than before.':'Nothing has changed.'}],['Camera',()=>{$('view').innerHTML=cam(1,v.tall);$('say').textContent=v.tall?'Its head is level with the top of the door.':'A normal-sized figure at the door.'}],['Guest list',()=>$('say').textContent=v.list],['Ask',()=>$('say').textContent=v.ask]]);
+btn('acts',[['Refuse',()=>end(0)],['Let in',()=>end(1),'go']])};
+const end=l=>{const v=V[i];let t;if(v.m){t=l?`It was ${C[v.c].n.replace('The','the')}. A candle goes out. `:`Right call: ${C[v.c].n.replace('The','the')}. +$50. `;t+=why[v.c];l?life--:money+=50}else{t=l?`${C[v.c].n} was human. +$50. ${C[v.c].d}`:`${C[v.c].n} was human. You lost their help.`;if(l)money+=50}
+$('view').innerHTML=peep(C[v.c],v.m&&l?1.6:1);hud();document.querySelectorAll('#checks button').forEach(b=>b.disabled=true);
+const last=!life||i==V.length-1;if(last)t+=life?' You made it to morning.':' The house is dark. Night over.';$('say').textContent=t;
+btn('acts',[[last?'Play again':'Next knock',()=>{if(last){i=0;life=3;money=0}else i++;start()},'go']])};
+start();
+
+const T=(x,y,t,s=16,a='start',f='#f6e8dc')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" fill="${f}" font-family="Karla,sans-serif" font-weight="800">${t}</text>`;
+const B=(x,y,w,t,on)=>`<rect x="${x}" y="${y}" width="${w}" height="38" rx="8" fill="${on?'#a5ece4':'#42151f'}"/>`+T(x+w/2,y+25,t,16,'middle',on?'#10211f':'#f6e8dc');
+const S=(a,h)=>`<svg viewBox="0 0 400 225" role="img" aria-label="${a}">${h}</svg>`;
+const room='<rect width="400" height="225" fill="#3a1620"/><path d="M0 165h400v60H0Z" fill="#1d0a0f"/><path d="M160 45h80v120h-80Z" fill="#7a3b2e"/><circle cx="200" cy="85" r="5" fill="#a5ece4"/><path d="M40 60h70v60H40Z" fill="#27485a"/><path d="M75 60v60M40 90h70" stroke="#d8cdbf" stroke-width="4"/>';
+const shots=[['Role select','Four cards. Taken roles show the player\'s name.',S('Role select',T(200,34,'Choose your role',22,'middle')+['Doorkeeper','Watcher','Caller','Fixer'].map((r,n)=>`<rect x="${14+n*95}" y="54" width="87" height="112" rx="8" fill="${n?'#42151f':'#a5ece4'}"/><circle cx="${57+n*95}" cy="96" r="19" fill="${n?'#d9a78c':'#2b0d14'}"/>`+T(57+n*95,148,r,14,'middle',n?'#f6e8dc':'#10211f')).join('')+B(140,177,120,'Ready',1))],
+['Walking the house','Only the time, the candles and a prompt.',S('Walking view',room+T(16,28,'2:00 AM')+T(384,28,'3 candles',16,'end')+B(125,176,150,'E  Look outside',1))],
+['Cameras','Three feeds. Static means the power is failing.',S('Camera desk',['Porch','Garden','Side'].map((r,n)=>`<rect x="${14+n*126}" y="40" width="118" height="110" rx="6" fill="#234240"/><path d="M${14+n*126} 115h118v35h-118Z" fill="#152b2b"/>`+(n?'':'<g fill="#a5ece4"><circle cx="73" cy="70" r="9"/><path d="M60 82h26v52H60Z"/></g>')+T(22+n*126,30,r)).join('')+B(140,170,120,'Close'))],
+['Shared notepad','Everyone\'s clues in one place.',S('Notepad','<rect x="60" y="14" width="280" height="196" rx="6" fill="#f0e1cb"/><path d="M60 54h280" stroke="#a33b42" stroke-width="2"/>'+T(78,42,'At the door: Mrs. Vale',19,'start','#2b0d14')+T(78,86,'On the list: yes',16,'start','#2b0d14')+T(78,116,'Camera: normal height',16,'start','#2b0d14')+T(78,146,'Cat with her: missing',16,'start','#a0212c')+T(78,184,'Votes: 2 refuse, 1 let in',16,'start','#2b0d14'))],
+['Hunt','Controls shrink to hide and flashlight.',S('Hunt view','<rect width="400" height="225" fill="#120508"/><path d="M130 225L170 60h60l40 165Z" fill="#2b0d14"/><path d="M182 160q-4-60 18-72q22 12 18 72Z" fill="#000"/><circle cx="194" cy="108" r="3" fill="#fff"/><circle cx="206" cy="108" r="3" fill="#fff"/>'+T(200,34,'It is inside. Hide.',22,'middle')+B(16,172,110,'Light')+B(274,172,110,'Hide',1))],
+['Morning','What happened and why, then straight back in.',S('Morning results','<rect width="400" height="225" fill="#e79a7c"/><circle cx="200" cy="150" r="62" fill="#ffe3b8"/><path d="M0 150h400v75H0Z" fill="#2b0d14"/>'+T(200,42,'6:00 AM. You survived.',24,'middle','#2b0d14')+T(20,205,'$350 earned, 1 mistake')+B(254,172,130,'Play again',1))]];
+$('shots').innerHTML=shots.map(s=>`<div>${s[2]}<h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+}</script></body></html>

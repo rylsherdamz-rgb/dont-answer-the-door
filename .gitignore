@@ -1,0 +1,13 @@
+# Only the game's own folders are tracked.
+/*
+!/.gitignore
+!/README.md
+!/src/
+!/tools/
+!/design/
+!/art/
+!/pictures/
+/art/old/
+__pycache__/
+.DS_Store
+.env*
